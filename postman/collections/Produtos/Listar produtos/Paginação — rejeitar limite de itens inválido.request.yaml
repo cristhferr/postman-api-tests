@@ -1,0 +1,118 @@
+$kind: http-request
+description: para `limit=0`, a API deve retornar o erro definido no contrato, sem falhar internamente
+url: "{{baseURL}}/products?page=1&limit=0&search=Gamer&is_active=true"
+method: GET
+headers:
+  accept: "*/*"
+queryParams:
+  - key: page
+    value: "1"
+    $type: |-
+      {
+        "type": "",
+        "format": "",
+        "required": false,
+        "deprecated": false,
+        "default": "",
+        "enum": [],
+        "pattern": "",
+        "minLength": "",
+        "maxLength": "",
+        "minItems": "",
+        "maxItems": "",
+        "minimum": "",
+        "maximum": "",
+        "uniqueItems": false
+      }
+  - key: limit
+    value: "0"
+    $type: |-
+      {
+        "type": "",
+        "format": "",
+        "required": false,
+        "deprecated": false,
+        "default": "",
+        "enum": [],
+        "pattern": "",
+        "minLength": "",
+        "maxLength": "",
+        "minItems": "",
+        "maxItems": "",
+        "minimum": "",
+        "maximum": "",
+        "uniqueItems": false
+      }
+  - key: search
+    value: Gamer
+    $type: |-
+      {
+        "type": "",
+        "format": "",
+        "required": false,
+        "deprecated": false,
+        "default": "",
+        "enum": [],
+        "pattern": "",
+        "minLength": "",
+        "maxLength": "",
+        "minItems": "",
+        "maxItems": "",
+        "minimum": "",
+        "maximum": "",
+        "uniqueItems": false
+      }
+  - key: is_active
+    value: "true"
+    $type: |-
+      {
+        "type": "",
+        "format": "",
+        "required": false,
+        "deprecated": false,
+        "default": "",
+        "enum": [],
+        "pattern": "",
+        "minLength": "",
+        "maxLength": "",
+        "minItems": "",
+        "maxItems": "",
+        "minimum": "",
+        "maximum": "",
+        "uniqueItems": false
+      }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearer_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+
+      // BUG CONHECIDO: A API deveria retornar 400 para limit=0 (valor inválido), mas retorna 404.
+      // Comportamento esperado (correto): 400 Bad Request com mensagem de validação
+      // Comportamento atual (bug): 404 Not Found com mensagem genérica "Nenhum produto encontrado" — não é um erro de validação
+
+      pm.test("[BUG] Status code é 404 (esperado: 400 - limit=0 deveria ser rejeitado como inválido)", function () {
+          pm.expect(pm.response.code).to.equal(404);
+      });
+
+      pm.test("Tempo de resposta abaixo de 2000ms", function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      pm.test("Content-Type é application/json", function () {
+          pm.expect(pm.response.headers.get("Content-Type")).to.include("application/json");
+      });
+
+      pm.test("Resposta contém a propriedade mensagens", function () {
+          pm.expect(json).to.have.property("mensagens");
+      });
+
+      pm.test("mensagens é um array não vazio", function () {
+          pm.expect(json.mensagens).to.be.an("array").and.to.have.length.above(0);
+      });
+    language: text/javascript
+settings: {}
+order: 3000

@@ -1,0 +1,23 @@
+$kind: http-request
+description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=0&limit=8&search=Gamer&is_active=true" -H "Authorization: {{bearer_token_09pi}}" -H "accept: */*"'
+url: "{{baseURL}}/products/{{createdProductId}}"
+method: DELETE
+headers:
+  accept: "*/*"
+  Content-Type: application/json
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearer_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Exclusão de produto inexistente retorna 404", function () {
+          pm.response.to.have.status(404);
+      });
+    language: text/javascript
+settings: {}
+order: 3000

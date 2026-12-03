@@ -1,0 +1,55 @@
+$kind: http-request
+description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=0&limit=8&search=Gamer&is_active=true" -H "Authorization: {{bearer_token_09pi}}" -H "accept: */*"'
+url: "{{baseURL}}/products/{{createdProductId}}"
+method: PUT
+headers:
+  accept: "*/*"
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{putName}}",
+      "price": 549.99,
+      "stock_quantity": 37,
+      "sku": "{{putSku}}",
+      "category_id": {{categoryId}},
+      "supplier_id": {{supplierId}}
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearer_token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const suffix = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+      pm.collectionVariables.set("putName", `Produto atualizado ${suffix}`);
+      pm.collectionVariables.set("putSku", `SKU-PUT-${suffix}`);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("PUT atualiza o produto com sucesso", function () {
+          pm.response.to.have.status(200);
+      });
+
+      const updated = pm.response.json().data;
+
+      pm.test("Resposta contém os dados atualizados", function () {
+          pm.expect(String(updated.id)).to.eql(
+              pm.collectionVariables.get("createdProductId")
+          );
+          pm.expect(updated.name).to.eql(pm.collectionVariables.get("putName"));
+          pm.expect(updated.sku).to.eql(pm.collectionVariables.get("putSku"));
+          pm.expect(Number(updated.price)).to.eql(549.99);
+          pm.expect(updated.stock_quantity).to.eql(37);
+          pm.expect(Number(updated.category_id)).to.eql(
+              Number(pm.collectionVariables.get("categoryId"))
+          );
+          pm.expect(Number(updated.supplier_id)).to.eql(
+              Number(pm.collectionVariables.get("supplierId"))
+          );
+      });
+    language: text/javascript
+settings: {}
+order: 2000

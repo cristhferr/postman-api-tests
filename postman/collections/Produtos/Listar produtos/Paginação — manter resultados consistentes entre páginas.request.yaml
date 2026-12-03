@@ -1,0 +1,45 @@
+$kind: http-request
+description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=2&limit=5&is_active=true" -H "accept: */*" -H "Authorization: Bearer {{bearer_token}}"'
+url: "{{baseURL}}/products?page=2&limit=5&is_active=true"
+method: GET
+headers:
+  accept: "*/*"
+  Authorization: Bearer {{bearer_token}}
+queryParams:
+  page: "2"
+  limit: "5"
+  is_active: "true"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+
+      pm.test("Status code é 200", function () {
+          pm.expect(pm.response.code).to.equal(200);
+      });
+
+      pm.test("Tempo de resposta abaixo de 2000ms", function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      pm.test("data é um array", function () {
+          pm.expect(json.data).to.be.an("array");
+      });
+
+      pm.test("pagination.page é 2", function () {
+          pm.expect(json.pagination.page).to.equal(2);
+      });
+
+      pm.test("Nenhum item da página 2 aparece na página 1", function () {
+          const page1Ids = JSON.parse(pm.collectionVariables.get("page1_ids") || "[]");
+          const page2Ids = json.data.map(p => p.id);
+          const duplicates = page2Ids.filter(id => page1Ids.includes(id));
+          pm.expect(duplicates).to.be.empty;
+      });
+
+      pm.test("total é consistente entre páginas", function () {
+          const totalPage1 = Number(pm.collectionVariables.get("consistency_total"));
+          pm.expect(json.pagination.total).to.equal(totalPage1);
+      });
+    language: text/javascript
+order: 12000

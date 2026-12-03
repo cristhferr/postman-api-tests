@@ -1,0 +1,48 @@
+$kind: http-request
+description: _Ao solicitar a primeira página com diferentes valores válidos de_ `_limit_` _(5, 10 e 20), a API deve retornar no máximo a quantidade de produtos solicitada e refletir esse limite nos metadados de paginação_
+url: "{{baseURL}}/products?page=1&limit={{cycle_limit}}&is_active=true"
+method: GET
+headers:
+  accept: "*/*"
+  Authorization: Bearer {{bearer_token}}
+queryParams:
+  page: "1"
+  limit: "{{cycle_limit}}"
+  is_active: "true"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      const expectedLimit = Number(pm.collectionVariables.get("cycle_limit"));
+
+      pm.test("Status code é 200", function () {
+          pm.expect(pm.response.code).to.equal(200);
+      });
+
+      pm.test("Tempo de resposta abaixo de 2000ms", function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      pm.test("pagination.limit reflete o valor enviado", function () {
+          pm.expect(json.pagination.limit).to.equal(expectedLimit);
+      });
+
+      pm.test("data.length <= limit enviado", function () {
+          pm.expect(json.data.length).to.be.at.most(expectedLimit);
+      });
+
+      pm.test("totalPages recalculado corretamente para o limit atual", function () {
+          const expected = Math.ceil(json.pagination.total / json.pagination.limit);
+          pm.expect(json.pagination.totalPages).to.equal(expected);
+      });
+    language: text/javascript
+  - type: beforeRequest
+    code: |-
+      // Cicla entre limites 5, 10, 20 a cada execução
+      const limits = [5, 10, 20];
+      const current = Number(pm.collectionVariables.get("cycle_limit_index") || "0");
+      const next = (current + 1) % limits.length;
+      pm.collectionVariables.set("cycle_limit_index", String(next));
+      pm.collectionVariables.set("cycle_limit", String(limits[current]));
+    language: text/javascript
+order: 16000

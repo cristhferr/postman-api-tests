@@ -1,0 +1,39 @@
+$kind: http-request
+name: Paginação — informar total de páginas compatível com total e limite
+description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=1&limit=7&is_active=true" -H "accept: */*" -H "Authorization: Bearer {{bearer_token}}"'
+url: "{{baseURL}}/products?page=1&limit=7&is_active=true"
+method: GET
+headers:
+  accept: "*/*"
+  Authorization: Bearer {{bearer_token}}
+queryParams:
+  page: "1"
+  limit: "7"
+  is_active: "true"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+
+      pm.test("Status code é 200", function () {
+          pm.expect(pm.response.code).to.equal(200);
+      });
+
+      pm.test("Tempo de resposta abaixo de 2000ms", function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      pm.test("totalPages = ceil(total / limit)", function () {
+          const expected = Math.ceil(json.pagination.total / json.pagination.limit);
+          pm.expect(json.pagination.totalPages).to.equal(expected);
+      });
+
+      pm.test("pagination contém todos os campos obrigatórios", function () {
+          pm.expect(json.pagination).to.have.all.keys("page", "limit", "total", "totalPages");
+      });
+
+      pm.test("data.length <= limit", function () {
+          pm.expect(json.data.length).to.be.at.most(json.pagination.limit);
+      });
+    language: text/javascript
+order: 14000

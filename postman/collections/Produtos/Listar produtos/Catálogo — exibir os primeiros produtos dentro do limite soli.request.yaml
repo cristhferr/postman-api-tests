@@ -1,0 +1,133 @@
+$kind: http-request
+name: Catálogo — exibir os primeiros produtos dentro do limite solicitado
+description: Verifica se a API retorna os primeiros produtos do catálogo e respeita o limite solicitado
+url: "{{baseURL}}/products?page=1&limit=8&is_active=true"
+method: GET
+headers:
+  accept: "*/*"
+queryParams:
+  - key: page
+    value: "1"
+    $type: |-
+      {
+        "type": "",
+        "format": "",
+        "required": false,
+        "deprecated": false,
+        "default": "",
+        "enum": [],
+        "pattern": "",
+        "minLength": "",
+        "maxLength": "",
+        "minItems": "",
+        "maxItems": "",
+        "minimum": "",
+        "maximum": "",
+        "uniqueItems": false
+      }
+  - key: limit
+    value: "8"
+    $type: |-
+      {
+        "type": "",
+        "format": "",
+        "required": false,
+        "deprecated": false,
+        "default": "",
+        "enum": [],
+        "pattern": "",
+        "minLength": "",
+        "maxLength": "",
+        "minItems": "",
+        "maxItems": "",
+        "minimum": "",
+        "maximum": "",
+        "uniqueItems": false
+      }
+  - key: is_active
+    value: "true"
+    $type: |-
+      {
+        "type": "",
+        "format": "",
+        "required": false,
+        "deprecated": false,
+        "default": "",
+        "enum": [],
+        "pattern": "",
+        "minLength": "",
+        "maxLength": "",
+        "minItems": "",
+        "maxItems": "",
+        "minimum": "",
+        "maximum": "",
+        "uniqueItems": false
+      }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearer_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+
+      pm.test("Status code é 200", function () {
+          pm.expect(pm.response.code).to.equal(200);
+      });
+
+      pm.test("Tempo de resposta abaixo de 2000ms", function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      pm.test("Content-Type é application/json", function () {
+          pm.expect(pm.response.headers.get("Content-Type")).to.include("application/json");
+      });
+
+      pm.test("Resposta contém a propriedade mensagens", function () {
+          pm.expect(json).to.have.property("mensagens");
+      });
+
+      pm.test("mensagens é um array não vazio", function () {
+          pm.expect(json.mensagens).to.be.an("array").and.to.have.length.above(0);
+      });
+
+      pm.test("Mensagem indica sucesso", function () {
+          const msg = json.mensagens[0].toLowerCase();
+          pm.expect(msg).to.include("sucesso");
+      });
+
+      pm.test("data é um array não vazio", function () {
+          pm.expect(json.data).to.be.an("array").and.to.have.length.above(0);
+      });
+
+      pm.test("pagination está presente com todos os campos", function () {
+          pm.expect(json).to.have.property("pagination");
+          pm.expect(json.pagination).to.have.all.keys("page", "limit", "total", "totalPages");
+      });
+
+      pm.test("pagination.page é 1", function () {
+          pm.expect(json.pagination.page).to.equal(1);
+      });
+
+      pm.test("pagination.limit é 8", function () {
+          pm.expect(json.pagination.limit).to.equal(8);
+      });
+
+      pm.test("pagination.total é maior que 0", function () {
+          pm.expect(json.pagination.total).to.be.above(0);
+      });
+
+      pm.test("pagination.totalPages é maior que 0", function () {
+          pm.expect(json.pagination.totalPages).to.be.above(0);
+      });
+
+      pm.test("quantidade de itens em data não excede o limit", function () {
+          pm.expect(json.data.length).to.be.at.most(json.pagination.limit);
+      });
+
+      // Salva totalPages para uso no cenário de última página
+      pm.collectionVariables.set("totalPages", json.pagination.totalPages);
+    language: text/javascript
+settings: {}
+order: 8000

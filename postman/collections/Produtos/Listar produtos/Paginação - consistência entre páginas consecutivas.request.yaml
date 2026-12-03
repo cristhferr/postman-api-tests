@@ -1,0 +1,44 @@
+$kind: http-request
+description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=1&limit=5&is_active=true" -H "accept: */*" -H "Authorization: Bearer {{bearer_token}}"'
+url: "{{baseURL}}/products?page=1&limit=5&is_active=true"
+method: GET
+headers:
+  accept: "*/*"
+  Authorization: Bearer {{bearer_token}}
+queryParams:
+  page: "1"
+  limit: "5"
+  is_active: "true"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+
+      pm.test("Status code é 200", function () {
+          pm.expect(pm.response.code).to.equal(200);
+      });
+
+      pm.test("Tempo de resposta abaixo de 2000ms", function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      pm.test("data é um array com até 5 itens", function () {
+          pm.expect(json.data).to.be.an("array");
+          pm.expect(json.data.length).to.be.at.most(5);
+      });
+
+      pm.test("pagination.page é 1", function () {
+          pm.expect(json.pagination.page).to.equal(1);
+      });
+
+      pm.test("pagination.limit é 5", function () {
+          pm.expect(json.pagination.limit).to.equal(5);
+      });
+
+      // Salva IDs da página 1 para comparar com página 2
+      const ids = json.data.map(p => p.id);
+      pm.collectionVariables.set("page1_ids", JSON.stringify(ids));
+      pm.collectionVariables.set("consistency_limit", "5");
+      pm.collectionVariables.set("consistency_total", String(json.pagination.total));
+    language: text/javascript
+order: 11000

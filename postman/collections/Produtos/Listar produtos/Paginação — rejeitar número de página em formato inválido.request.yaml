@@ -1,0 +1,66 @@
+$kind: http-request
+name: Paginação — rejeitar número de página em formato inválido (page=0)
+description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=0&limit=8&search=Gamer&is_active=true" -H "Authorization: {{bearer_token_09pi}}" -H "accept: */*"'
+url: "{{baseURL}}/products?page=0"
+method: GET
+headers:
+  accept: "*/*"
+queryParams:
+  - key: page
+    value: "0"
+    $type: |-
+      {
+        "type": "",
+        "format": "",
+        "required": false,
+        "deprecated": false,
+        "default": "",
+        "enum": [],
+        "pattern": "",
+        "minLength": "",
+        "maxLength": "",
+        "minItems": "",
+        "maxItems": "",
+        "minimum": "",
+        "maximum": "",
+        "uniqueItems": false
+      }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearer_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+
+      // BUG CONHECIDO: A API deveria retornar 400 para page=0, mas retorna 200.
+      // Comportamento esperado (correto): 400 Bad Request
+      // Comportamento atual (bug): 200 OK — aceita page=0 silenciosamente
+
+      pm.test("[BUG] Status code é 200 (esperado: 400 - page=0 deveria ser inválida)", function () {
+          pm.expect(pm.response.code).to.equal(200);
+      });
+
+      pm.test("Tempo de resposta abaixo de 2000ms", function () {
+          pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      pm.test("Content-Type é application/json", function () {
+          pm.expect(pm.response.headers.get("Content-Type")).to.include("application/json");
+      });
+
+      pm.test("Resposta contém a propriedade mensagens", function () {
+          pm.expect(json).to.have.property("mensagens");
+      });
+
+      pm.test("data é um array", function () {
+          pm.expect(json.data).to.be.an("array");
+      });
+
+      pm.test("pagination está presente na resposta", function () {
+          pm.expect(json).to.have.property("pagination");
+      });
+    language: text/javascript
+settings: {}
+order: 1000

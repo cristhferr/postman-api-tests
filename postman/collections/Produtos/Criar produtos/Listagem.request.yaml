@@ -1,0 +1,63 @@
+$kind: http-request
+description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=0&limit=8&search=Gamer&is_active=true" -H "Authorization: {{bearer_token_09pi}}" -H "accept: */*"'
+url: "{{baseURL}}/products?sortBy=price&order=asc&is_active=true&page=1&limit=50"
+method: GET
+headers:
+  accept: "*/*"
+queryParams:
+  sortBy: price
+  order: asc
+  is_active: "true"
+  page: "1"
+  limit: "50"
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearer_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const products = pm.response.json().data || [];
+
+      const categoryIds = [...new Set(
+          products
+              .map(product => product.category_id)
+              .filter(id => id !== null && id !== undefined && id !== "")
+              .map(Number)
+              .filter(Number.isInteger)
+      )];
+
+      const supplierIds = [...new Set(
+          products
+              .map(product => product.supplier_id)
+              .filter(id => id !== null && id !== undefined && id !== "")
+              .map(Number)
+              .filter(Number.isInteger)
+      )];
+
+      if (categoryIds.length === 0 || supplierIds.length === 0) {
+          throw new Error("A listagem não retornou category_id e supplier_id válidos.");
+      }
+
+      pm.collectionVariables.set("validCategoryIds", JSON.stringify(categoryIds));
+      pm.collectionVariables.set("validSupplierIds", JSON.stringify(supplierIds));
+
+      pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Response has data array", function () {
+          pm.expect(pm.response.json()).to.have.property("data");
+          pm.expect(pm.response.json().data).to.be.an("array");
+      });
+
+      pm.test("Response has pagination object", function () {
+          pm.expect(pm.response.json()).to.have.property("pagination");
+          pm.expect(pm.response.json().pagination).to.be.an("object");
+      });
+    language: text/javascript
+settings: {}
+order: 2000

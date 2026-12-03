@@ -1,0 +1,25 @@
+$kind: http-request
+description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=0&limit=8&search=Gamer&is_active=true" -H "Authorization: {{bearer_token_09pi}}" -H "accept: */*"'
+url: "{{baseURL}}/products/{{createdProductId}}"
+method: DELETE
+headers:
+  accept: "*/*"
+body:
+  type: json
+  content: |-
+    {
+      "price": 799.99
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearer_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Produto excluído com sucesso", function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+settings: {}
+order: 2000

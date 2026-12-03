@@ -1,0 +1,36 @@
+$kind: collection
+scripts:
+  - type: http:beforeRequest
+    code: "pm.sendRequest({\r
+
+      \    url: 'https://northwind-test-platform.vercel.app/api/v1/auth/login',\r
+
+      \    method: 'POST',\r
+
+      \    header: { 'Content-Type': 'application/json', 'accept': '*/*' },\r
+
+      \    body: { mode: 'raw', raw: JSON.stringify({ email: 'admin@qatest.com', password: 'Teste@123' }) }\r
+
+      }, function (err, response) {\r
+
+      \    if (err) { console.error('Erro ao autenticar:', err); return; }\r
+
+      \    const json = response.json();\r
+
+      \    const token = json.token || json.access_token || json.accessToken || (json.data && (json.data.token || json.data.access_token || json.data.accessToken));\r
+
+      \    if (token) { pm.collectionVariables.set('bearer_token', token); }\r
+
+      });\r
+
+      \r
+
+      \r\n"
+    language: text/javascript
+auth:
+  - id: 31a86126-e53b-4deb-b71a-0e1c085b23aa
+    type: bearer
+    name: bearer auth
+    credentials:
+      token: ""
+order: 2000

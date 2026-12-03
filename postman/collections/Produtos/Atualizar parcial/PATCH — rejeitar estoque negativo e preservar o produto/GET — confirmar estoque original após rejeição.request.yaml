@@ -1,0 +1,29 @@
+$kind: http-request
+description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=0&limit=8&search=Gamer&is_active=true" -H "Authorization: {{bearer_token_09pi}}" -H "accept: */*"'
+url: "{{baseURL}}/products/search?id={{productAId}}"
+method: GET
+headers:
+  accept: "*/*"
+  Content-Type: application/json
+queryParams:
+  id: "{{productAId}}"
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearer_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const product = pm.response.json().data;
+
+      pm.test("Estoque permaneceu inalterado após a rejeição", function () {
+          pm.expect(product.stock_quantity).to.eql(
+              Number(pm.collectionVariables.get("productAStock"))
+          );
+      });
+    language: text/javascript
+settings: {}
+order: 3000

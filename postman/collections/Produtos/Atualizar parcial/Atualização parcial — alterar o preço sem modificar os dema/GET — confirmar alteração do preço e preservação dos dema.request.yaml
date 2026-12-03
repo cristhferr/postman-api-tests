@@ -1,0 +1,41 @@
+$kind: http-request
+name: GET — confirmar alteração do preço e preservação dos demais dados
+description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=0&limit=8&search=Gamer&is_active=true" -H "Authorization: {{bearer_token_09pi}}" -H "accept: */*"'
+url: "{{baseURL}}/products/search?id={{productAId}}"
+method: GET
+headers:
+  accept: "*/*"
+  Content-Type: application/json
+queryParams:
+  id: "{{productAId}}"
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearer_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("GET retorna status 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      const product = pm.response.json().data;
+
+      pm.test("PATCH alterou apenas o preço", function () {
+          pm.expect(Number(product.price)).to.eql(799.99);
+          pm.expect(product.name).to.eql(
+              pm.collectionVariables.get("productAName")
+          );
+          pm.expect(product.sku).to.eql(
+              pm.collectionVariables.get("productASku")
+          );
+          pm.expect(product.stock_quantity).to.eql(
+              Number(pm.collectionVariables.get("productAStock"))
+          );
+      });
+    language: text/javascript
+settings: {}
+order: 3000

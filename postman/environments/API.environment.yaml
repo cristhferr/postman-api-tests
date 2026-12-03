@@ -1,0 +1,6 @@
+name: API
+values:
+  - key: baseURL
+    value: ''
+  - key: bearer_token
+    secret: true

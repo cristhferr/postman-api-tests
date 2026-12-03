@@ -1,0 +1,77 @@
+$kind: http-request
+description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=0&limit=8&search=Gamer&is_active=true" -H "Authorization: {{bearer_token_09pi}}" -H "accept: */*"'
+url: "{{baseURL}}/products"
+method: POST
+headers:
+  accept: "*/*"
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{productName}}",
+      "price": -1,
+      "stock_quantity": {{stockQuantity}},
+      "sku": "{{productSku}}",
+      "category_id": {{categoryId}},
+      "supplier_id": {{supplierId}}
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearer_token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      function randomInt(min, max) {
+          return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      const sufixo = (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).toUpperCase();
+
+      const priceInCents = randomInt(1, 100000); // 0,01 a 1000,00
+      const productPrice = (priceInCents / 100).toFixed(2);
+      const stockQuantity = randomInt(0, 1000);
+
+
+      pm.collectionVariables.set("productName", `Produto QA ${sufixo}`);
+      pm.collectionVariables.set("productSku", `SKU-${sufixo}`);
+      pm.collectionVariables.set("productPrice", productPrice);
+      pm.collectionVariables.set("stockQuantity", stockQuantity);
+
+
+      function randomFrom(values) {
+          return values[Math.floor(Math.random() * values.length)];
+      }
+
+      const categoryIds = JSON.parse(
+          pm.collectionVariables.get("validCategoryIds") || "[]"
+      );
+      const supplierIds = JSON.parse(
+          pm.collectionVariables.get("validSupplierIds") || "[]"
+      );
+
+      if (categoryIds.length === 0 || supplierIds.length === 0) {
+          throw new Error("Execute a requisição de listagem antes do POST.");
+      }
+
+      const categoryId = randomFrom(categoryIds);
+      const supplierId = randomFrom(supplierIds);
+
+      pm.collectionVariables.set("categoryId", categoryId);
+      pm.collectionVariables.set("supplierId", supplierId);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("API rejeita preço negativo", function () {
+          pm.response.to.have.status(400);
+      });
+
+      pm.test("Erro indica problema no preço", function () {
+          const body = pm.response.json();
+          const responseText = JSON.stringify(body).toLowerCase();
+
+          pm.expect(responseText).to.match(/price|preço/);
+      });
+    language: text/javascript
+settings: {}
+order: 8000

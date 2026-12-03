@@ -1,0 +1,134 @@
+$kind: http-request
+name: criar produto com nome, sku, price, e stock [randomizados], e com category e supplier [aleatórios] Copy
+description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=0&limit=8&search=Gamer&is_active=true" -H "Authorization: {{bearer_token_09pi}}" -H "accept: */*"'
+url: "{{baseURL}}/products"
+method: POST
+headers:
+  accept: "*/*"
+body:
+  type: json
+  content: |-
+    {
+      "name": "{{productName}}",
+      "price": {{productPrice}},
+      "stock_quantity": {{stockQuantity}},
+      "sku": "{{productSku}}",
+      "category_id": {{categoryId}},
+      "supplier_id": {{supplierId}}
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearer_token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      function randomInt(min, max) {
+          return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      const sufixo = (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).toUpperCase();
+
+      const priceInCents = randomInt(1, 100000); // 0,01 a 1000,00
+      const productPrice = (priceInCents / 100).toFixed(2);
+      const stockQuantity = randomInt(0, 1000);
+
+
+      pm.collectionVariables.set("productName", `Produto QA ${sufixo}`);
+      pm.collectionVariables.set("productSku", `SKU-${sufixo}`);
+      pm.collectionVariables.set("productPrice", productPrice);
+      pm.collectionVariables.set("stockQuantity", stockQuantity);
+
+
+      function randomFrom(values) {
+          return values[Math.floor(Math.random() * values.length)];
+      }
+
+      const categoryIds = JSON.parse(
+          pm.collectionVariables.get("validCategoryIds") || "[]"
+      );
+      const supplierIds = JSON.parse(
+          pm.collectionVariables.get("validSupplierIds") || "[]"
+      );
+
+      if (categoryIds.length === 0 || supplierIds.length === 0) {
+          throw new Error("Execute a requisição de listagem antes do POST.");
+      }
+
+      const categoryId = randomFrom(categoryIds);
+      const supplierId = randomFrom(supplierIds);
+
+      pm.collectionVariables.set("categoryId", categoryId);
+      pm.collectionVariables.set("supplierId", supplierId);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Produto criado com status 201", function () {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test("Resposta está em JSON", function () {
+          pm.response.to.be.json;
+      });
+
+      const jsonData = pm.response.json();
+      const product = jsonData.data;
+
+      pm.test("Resposta contém os dados do produto criado", function () {
+          pm.expect(product.id).to.exist;
+          pm.expect(product.name).to.eql(
+              pm.collectionVariables.get("productName")
+          );
+          pm.expect(product.sku).to.eql(
+              pm.collectionVariables.get("productSku")
+          );
+          pm.expect(parseFloat(product.price)).to.eql(parseFloat(pm.collectionVariables.get("productPrice")));
+          pm.expect(product.stock_quantity).to.eql(parseInt(pm.collectionVariables.get("stockQuantity")));
+      });
+
+      pm.test("Categoria e fornecedor correspondem à requisição", function () {
+          pm.expect(product.category_id).to.eql(parseInt(pm.collectionVariables.get("categoryId")));
+          pm.expect(product.supplier_id).to.eql(parseInt(pm.collectionVariables.get("supplierId")));
+      });
+
+      pm.test("Produto recebe os valores padrão esperados", function () {
+          pm.expect(product.is_active).to.eql(true);
+          pm.expect(product.is_featured).to.eql(false);
+          pm.expect(product.reviews_count).to.eql(0);
+          pm.expect(product.views_count).to.eql(0);
+          pm.expect(product.sales_count).to.eql(0);
+      });
+
+      pm.test("Mensagem confirma a criação", function () {
+          pm.expect(jsonData.mensagens).to.include("Produto criado com sucesso!");
+      });
+
+      pm.test("Datas de criação e atualização são válidas", function () {
+          pm.expect(Date.parse(product.created_at)).to.not.be.NaN;
+          pm.expect(Date.parse(product.updated_at)).to.not.be.NaN;
+      });
+
+      pm.test("Datas são válidas e estão em ordem", function () {
+          const createdAt = Date.parse(product.created_at);
+          const updatedAt = Date.parse(product.updated_at);
+
+          pm.expect(createdAt).not.to.be.NaN;
+          pm.expect(updatedAt).not.to.be.NaN;
+          pm.expect(updatedAt).to.be.at.least(createdAt);
+      });
+
+      pm.test("Produto tem um slug válido", function () {
+          pm.expect(product.slug).to.be.a('string');
+          pm.expect(product.slug).to.not.be.empty;
+      });
+
+      pm.collectionVariables.set("skuToRepeat", String(product.sku));
+
+      //pm.collectionVariables.set("createdProductId", String(product.id));
+
+      const created = pm.response.json().data;
+
+      pm.collectionVariables.set("createdProductSku", String(created.sku));
+    language: text/javascript
+settings: {}
+order: 3000

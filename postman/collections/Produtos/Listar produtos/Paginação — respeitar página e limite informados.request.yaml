@@ -1,0 +1,116 @@
+$kind: http-request
+url: "{{baseURL}}/products?page={{random_page}}&limit={{random_limit}}&search=Gamer&category_id=10&supplier_id=10&sortBy=price&order=asc&is_active=true"
+method: GET
+headers:
+  accept: "*/*"
+queryParams:
+  page: "{{random_page}}"
+  limit: "{{random_limit}}"
+  search: Gamer
+  category_id: "10"
+  supplier_id: "10"
+  sortBy: price
+  order: asc
+  is_active: "true"
+auth:
+  type: bearer
+  credentials:
+    token: "{{bearer_token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      // Fetch filtered total before computing random page
+      const baseURL = pm.variables.replaceIn('{{baseURL}}');
+      const token   = pm.variables.replaceIn('{{bearer_token}}');
+
+      pm.sendRequest({
+          url: `${baseURL}/products?page=1&limit=1&search=Gamer&category_id=10&supplier_id=10&is_active=true`,
+          method: 'GET',
+          header: { Authorization: `Bearer ${token}` }
+      }, (err, res) => {
+          if (err || res.code !== 200) {
+              throw new Error('Não foi possível obter o total filtrado. Verifique os filtros.');
+          }
+
+          const total = res.json().pagination.total;
+
+          if (!total || total < 1) {
+              throw new Error('Nenhum produto encontrado para os filtros aplicados nesta requisição.');
+          }
+
+          const limit      = Math.floor(Math.random() * 10) + 1;
+          const totalPages = Math.ceil(total / limit);
+          const page       = Math.floor(Math.random() * totalPages) + 1;
+
+          pm.collectionVariables.set('random_page',  String(page));
+          pm.collectionVariables.set('random_limit', String(limit));
+      });
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+
+      pm.test('Retorna HTTP 200 ou 500', () => {
+        pm.expect(pm.response.code).to.be.oneOf([200, 500]);
+      });
+
+      if (pm.response.code === 200) {
+        const pagination = json.pagination;
+
+        const requestedPage = Number(
+          pm.variables.replaceIn(pm.request.url.query.get('page'))
+        );
+        const requestedLimit = Number(
+          pm.variables.replaceIn(pm.request.url.query.get('limit'))
+        );
+
+        pm.test('A API respeitou page e limit enviados', () => {
+          pm.expect(pagination.page).to.eql(requestedPage);
+          pm.expect(pagination.limit).to.eql(requestedLimit);
+        });
+
+        pm.test('A paginação da resposta é consistente', () => {
+          pm.expect(pagination.totalPages).to.eql(
+            Math.ceil(pagination.total / pagination.limit)
+          );
+          pm.expect(pagination.page).to.be.within(1, pagination.totalPages);
+        });
+
+        const products = json.data;
+
+        pm.test('Quantidade de produtos corresponde à página', () => {
+          const expectedCount = Math.min(
+            pagination.limit,
+            Math.max(
+              pagination.total - (pagination.page - 1) * pagination.limit,
+              0
+            )
+          );
+
+          pm.expect(products).to.be.an('array');
+          pm.expect(products.length).to.eql(expectedCount);
+        });
+
+        pm.test('Produtos estão ordenados por preço crescente', () => {
+          for (let i = 1; i < products.length; i++) {
+            pm.expect(Number(products[i].price))
+              .to.be.at.least(Number(products[i - 1].price));
+          }
+        });
+      } else {
+        pm.test('Resposta de erro contém mensagens', () => {
+          pm.expect(json).to.have.property('mensagens');
+          pm.expect(json.mensagens).to.be.an('array');
+        });
+      }
+
+      pm.test('Resposta é JSON', () => {
+        pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');
+      });
+
+      pm.test('Resposta retorna antes de 3 segundos', () => {
+        pm.expect(pm.response.responseTime).to.be.below(3000);
+      });
+    language: text/javascript
+settings: {}
+order: 10000
