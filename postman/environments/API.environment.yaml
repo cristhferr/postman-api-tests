@@ -1,6 +1,6 @@
 name: API
 values:
   - key: baseURL
-    value: ''
+    value: 'https://northwind-test-platform.vercel.app/api/v1'
   - key: bearer_token
     secret: true
