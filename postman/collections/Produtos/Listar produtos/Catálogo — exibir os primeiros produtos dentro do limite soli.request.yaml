@@ -6,63 +6,9 @@ method: GET
 headers:
   accept: "*/*"
 queryParams:
-  - key: page
-    value: "1"
-    $type: |-
-      {
-        "type": "",
-        "format": "",
-        "required": false,
-        "deprecated": false,
-        "default": "",
-        "enum": [],
-        "pattern": "",
-        "minLength": "",
-        "maxLength": "",
-        "minItems": "",
-        "maxItems": "",
-        "minimum": "",
-        "maximum": "",
-        "uniqueItems": false
-      }
-  - key: limit
-    value: "8"
-    $type: |-
-      {
-        "type": "",
-        "format": "",
-        "required": false,
-        "deprecated": false,
-        "default": "",
-        "enum": [],
-        "pattern": "",
-        "minLength": "",
-        "maxLength": "",
-        "minItems": "",
-        "maxItems": "",
-        "minimum": "",
-        "maximum": "",
-        "uniqueItems": false
-      }
-  - key: is_active
-    value: "true"
-    $type: |-
-      {
-        "type": "",
-        "format": "",
-        "required": false,
-        "deprecated": false,
-        "default": "",
-        "enum": [],
-        "pattern": "",
-        "minLength": "",
-        "maxLength": "",
-        "minItems": "",
-        "maxItems": "",
-        "minimum": "",
-        "maximum": "",
-        "uniqueItems": false
-      }
+  page: "1"
+  limit: "8"
+  is_active: "true"
 auth:
   type: bearer
   credentials:
@@ -129,5 +75,4 @@ scripts:
       // Salva totalPages para uso no cenário de última página
       pm.collectionVariables.set("totalPages", json.pagination.totalPages);
     language: text/javascript
-settings: {}
 order: 8000

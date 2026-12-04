@@ -5,63 +5,9 @@ method: GET
 headers:
   accept: "*/*"
 queryParams:
-  - key: page
-    value: "{{totalPages}}"
-    $type: |-
-      {
-        "type": "",
-        "format": "",
-        "required": false,
-        "deprecated": false,
-        "default": "",
-        "enum": [],
-        "pattern": "",
-        "minLength": "",
-        "maxLength": "",
-        "minItems": "",
-        "maxItems": "",
-        "minimum": "",
-        "maximum": "",
-        "uniqueItems": false
-      }
-  - key: limit
-    value: "8"
-    $type: |-
-      {
-        "type": "",
-        "format": "",
-        "required": false,
-        "deprecated": false,
-        "default": "",
-        "enum": [],
-        "pattern": "",
-        "minLength": "",
-        "maxLength": "",
-        "minItems": "",
-        "maxItems": "",
-        "minimum": "",
-        "maximum": "",
-        "uniqueItems": false
-      }
-  - key: is_active
-    value: "true"
-    $type: |-
-      {
-        "type": "",
-        "format": "",
-        "required": false,
-        "deprecated": false,
-        "default": "",
-        "enum": [],
-        "pattern": "",
-        "minLength": "",
-        "maxLength": "",
-        "minItems": "",
-        "maxItems": "",
-        "minimum": "",
-        "maximum": "",
-        "uniqueItems": false
-      }
+  page: "{{totalPages}}"
+  limit: "8"
+  is_active: "true"
 auth:
   type: bearer
   credentials:
@@ -115,5 +61,4 @@ scripts:
 
       pm.collectionVariables.set('products_total', json.pagination.total);
     language: text/javascript
-settings: {}
 order: 9000

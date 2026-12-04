@@ -39,4 +39,3 @@ variables:
   productASupplierId: ""
   productBSku: ""
   ProductAId: ""
-  bearer_token: ""

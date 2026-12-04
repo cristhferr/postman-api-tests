@@ -28,7 +28,7 @@ scripts:
       \r\n"
     language: text/javascript
 auth:
-  - id: 31a86126-e53b-4deb-b71a-0e1c085b23aa
+  - id: 955468e3-9dca-49f3-93fc-ac189d69fbd0
     type: bearer
     name: bearer auth
     credentials:

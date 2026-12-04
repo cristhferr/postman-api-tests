@@ -5,82 +5,10 @@ method: GET
 headers:
   accept: "*/*"
 queryParams:
-  - key: page
-    value: "1"
-    $type: |-
-      {
-        "type": "",
-        "format": "",
-        "required": false,
-        "deprecated": false,
-        "default": "",
-        "enum": [],
-        "pattern": "",
-        "minLength": "",
-        "maxLength": "",
-        "minItems": "",
-        "maxItems": "",
-        "minimum": "",
-        "maximum": "",
-        "uniqueItems": false
-      }
-  - key: limit
-    value: "0"
-    $type: |-
-      {
-        "type": "",
-        "format": "",
-        "required": false,
-        "deprecated": false,
-        "default": "",
-        "enum": [],
-        "pattern": "",
-        "minLength": "",
-        "maxLength": "",
-        "minItems": "",
-        "maxItems": "",
-        "minimum": "",
-        "maximum": "",
-        "uniqueItems": false
-      }
-  - key: search
-    value: Gamer
-    $type: |-
-      {
-        "type": "",
-        "format": "",
-        "required": false,
-        "deprecated": false,
-        "default": "",
-        "enum": [],
-        "pattern": "",
-        "minLength": "",
-        "maxLength": "",
-        "minItems": "",
-        "maxItems": "",
-        "minimum": "",
-        "maximum": "",
-        "uniqueItems": false
-      }
-  - key: is_active
-    value: "true"
-    $type: |-
-      {
-        "type": "",
-        "format": "",
-        "required": false,
-        "deprecated": false,
-        "default": "",
-        "enum": [],
-        "pattern": "",
-        "minLength": "",
-        "maxLength": "",
-        "minItems": "",
-        "maxItems": "",
-        "minimum": "",
-        "maximum": "",
-        "uniqueItems": false
-      }
+  page: "1"
+  limit: "0"
+  search: Gamer
+  is_active: "true"
 auth:
   type: bearer
   credentials:
@@ -114,5 +42,4 @@ scripts:
           pm.expect(json.mensagens).to.be.an("array").and.to.have.length.above(0);
       });
     language: text/javascript
-settings: {}
 order: 3000
