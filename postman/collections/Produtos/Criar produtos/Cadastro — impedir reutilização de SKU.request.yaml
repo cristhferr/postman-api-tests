@@ -1,5 +1,6 @@
 $kind: http-request
-description: ao tentar atualizar um produto com o SKU de outro, a API rejeita a operação e os dados originais permanecem inalterados.EndFragment
+description: ao tentar atualizar um produto com o SKU de outro, a API rejeita a
+  operação e os dados originais permanecem inalterados.EndFragment
 url: "{{baseURL}}/products"
 method: POST
 headers:
@@ -67,4 +68,4 @@ scripts:
       });
     language: text/javascript
 settings: {}
-order: 10000
+order: 11000

@@ -1,5 +1,7 @@
 $kind: http-request
-description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=0&limit=8&search=Gamer&is_active=true" -H "Authorization: {{bearer_token_09pi}}" -H "accept: */*"'
+description: 'Generated from cURL: curl -X GET
+  "{{baseURL}}/products?page=0&limit=8&search=Gamer&is_active=true" -H
+  "Authorization: {{bearer_token_09pi}}" -H "accept: */*"'
 url: "{{baseURL}}/products?sortBy=price&order=asc&is_active=true&page=1&limit=50"
 method: GET
 headers:
@@ -60,4 +62,4 @@ scripts:
       });
     language: text/javascript
 settings: {}
-order: 2000
+order: 756

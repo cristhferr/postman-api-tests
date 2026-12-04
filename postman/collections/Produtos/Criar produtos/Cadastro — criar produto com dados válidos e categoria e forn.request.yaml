@@ -1,6 +1,8 @@
 $kind: http-request
 name: Cadastro — criar produto com dados válidos e categoria e fornecedor existentes
-description: 'Generated from cURL: curl -X GET "{{baseURL}}/products?page=0&limit=8&search=Gamer&is_active=true" -H "Authorization: {{bearer_token_09pi}}" -H "accept: */*"'
+description: 'Generated from cURL: curl -X GET
+  "{{baseURL}}/products?page=0&limit=8&search=Gamer&is_active=true" -H
+  "Authorization: {{bearer_token_09pi}}" -H "accept: */*"'
 url: "{{baseURL}}/products"
 method: POST
 headers:
@@ -131,4 +133,4 @@ scripts:
       pm.collectionVariables.set("createdProductSku", String(created.sku));
     language: text/javascript
 settings: {}
-order: 3000
+order: 4000
