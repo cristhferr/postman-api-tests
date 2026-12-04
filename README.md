@@ -4,7 +4,7 @@ Coleção Postman para validar os endpoints de produtos da QA Automation Shop.
 
 ## Documentação da API
 
-- [Swagger](https://northwind-test-platform.vercel.app/api-docs)
+- [Swagger](https://northwind-test-platform.vercel.app/api-docs)  
 - URL base: `https://northwind-test-platform.vercel.app/api/v1`
 
 ## Requisitos
